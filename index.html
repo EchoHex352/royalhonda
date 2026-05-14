@@ -1,0 +1,2241 @@
+<!DOPTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Honda — BDC Agent Operations Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --surface-1: #F8F9FA;
+  --surface-2: #F1F3F5;
+  --border: #DEE2E6;
+  --border-light: #E9ECEF;
+  --black: #1A1A1A;
+  --gold: #CC0000;
+  --gold-light: #FFE5E5;
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --amber: #D97706;
+  --amber-bg: #FEF3C7;
+  --red: #DC2626;
+  --red-bg: #FEE2E2;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #94A3B8;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --rail-width: 264px;
+  --header-height: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ── HEADER ── */
+#header {
+  height: var(--header-height);
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  border-bottom: 2px solid var(--gold);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+}
+
+.header-brand { display: flex; flex-direction: column; gap: 1px; }
+.header-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.header-sub {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.header-divider { width: 1px; height: 28px; background: #333; margin: 0 4px; }
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(22,163,74,0.15);
+  border: 1px solid rgba(22,163,74,0.4);
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 0.05em;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.5; transform:scale(0.85); }
+}
+
+.header-spacer { flex: 1; }
+
+.header-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+}
+
+.header-location {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #555;
+  letter-spacing: 0.04em;
+}
+
+/* ── LAYOUT ── */
+#app {
+  display: flex;
+  height: 100vh;
+  padding-top: var(--header-height);
+}
+
+/* ── LEFT RAIL ── */
+#rail {
+  width: var(--rail-width);
+  min-width: var(--rail-width);
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.rail-section-label {
+  padding: 12px 16px 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* Agent cards */
+.agent-card {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.agent-card:hover { background: #F0F2F5; }
+.agent-card.selected { background: #fff; border-left: 3px solid var(--gold); }
+.agent-card.selected .agent-name { color: var(--black); }
+
+.agent-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.agent-name-block { display: flex; align-items: center; gap: 8px; }
+.agent-acronym {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--black);
+  letter-spacing: 0.04em;
+}
+.agent-role {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.06em;
+}
+.status-pill.active { background: var(--green-bg); color: var(--green); }
+.status-pill.paused { background: var(--amber-bg); color: var(--amber); }
+.status-pill.active .spill-dot { background: var(--green); animation: pulse-green 2s infinite; }
+.status-pill.paused .spill-dot { background: var(--amber); }
+.spill-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+.agent-badge {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+
+.agent-stats-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.agent-stat {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  padding: 5px 7px;
+}
+.agent-stat-label { font-size: 9px; color: var(--text-tertiary); margin-bottom: 2px; }
+.agent-stat-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Toggle switch */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.toggle-label { font-size: 10px; color: var(--text-secondary); font-weight: 500; }
+.toggle {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  cursor: pointer;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #CBD5E1;
+  border-radius: 10px;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+.toggle input:checked + .toggle-track { background: var(--green); }
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 14px; height: 14px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle input:checked ~ .toggle-thumb { transform: translateX(16px); }
+
+/* Sparkline */
+.sparkline-wrap { margin-top: 6px; }
+.sparkline-label { font-size: 9px; color: var(--text-tertiary); margin-bottom: 3px; }
+.sparkline { height: 24px; width: 100%; }
+
+/* Daily stats */
+.daily-stats {
+  padding: 12px 14px;
+  flex: 1;
+}
+.daily-stats-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.stat-item:last-child { border-bottom: none; }
+.stat-item-label { font-size: 11px; color: var(--text-secondary); }
+.stat-item-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.stat-item-value.gold { color: var(--gold); }
+
+/* ── MAIN AREA ── */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Pause overlay banner */
+.pause-banner {
+  display: none;
+  background: var(--amber-bg);
+  border-bottom: 1px solid #FDE68A;
+  padding: 8px 20px;
+  font-size: 12px;
+  color: #92400E;
+  font-family: var(--font-mono);
+  align-items: center;
+  gap: 8px;
+}
+.pause-banner.visible { display: flex; }
+.pause-banner-queue {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+/* Pipeline bar */
+.pipeline-bar {
+  padding: 10px 20px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  overflow-x: auto;
+}
+.pipeline-stage {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.pipeline-stage-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.pipeline-stage-box:hover { border-color: var(--gold); background: var(--gold-light); }
+.pipeline-stage-box.active-stage { border-color: var(--green); background: var(--green-bg); }
+.stage-name { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+.stage-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.stage-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse-green 1.5s infinite; }
+.pipeline-arrow { color: var(--text-tertiary); font-size: 11px; }
+
+/* Content area */
+.content-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Lead table area */
+.table-area {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+thead tr {
+  background: var(--surface-1);
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+th {
+  padding: 8px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+tbody tr:hover { background: #F8F9FA; }
+tbody tr.row-active { background: #FEFCE8; }
+tbody tr.row-flash-gold {
+  animation: flash-gold 1s ease-out;
+}
+tbody tr.row-flash-green {
+  animation: flash-green 1.5s ease-out;
+}
+@keyframes flash-gold {
+  0% { background: var(--gold-light); }
+  100% { background: transparent; }
+}
+@keyframes flash-green {
+  0% { background: var(--green-bg); }
+  100% { background: transparent; }
+}
+td { padding: 9px 12px; vertical-align: middle; }
+
+.lead-id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+.lead-name { font-weight: 600; font-size: 12px; color: var(--text-primary); }
+.lead-source { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+
+.vehicle-interest { font-size: 12px; color: var(--text-primary); }
+.vehicle-price { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); }
+
+.stage-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.stage-new { background: #EFF6FF; color: #1D4ED8; }
+.stage-contacted { background: #F5F3FF; color: #6D28D9; }
+.stage-engaged { background: var(--gold-light); color: #92400E; }
+.stage-appt-set { background: var(--green-bg); color: var(--green); }
+.stage-appt-confirmed { background: #D1FAE5; color: #065F46; }
+.stage-showed { background: #ECFDF5; color: #047857; }
+
+.channel-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.active-pulse {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse-green 1.2s infinite;
+  display: inline-block;
+}
+.active-pulse.amber { background: var(--amber); animation: none; }
+
+.ai-notes { font-size: 11px; color: var(--text-secondary); max-width: 180px; }
+
+.touch-time { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); }
+.touch-ago { font-size: 10px; color: var(--text-tertiary); }
+
+/* ── RIGHT SIDEBAR — APTIVITY FEED ── */
+#feed-panel {
+  width: 300px;
+  min-width: 300px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+}
+.feed-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.feed-live { display: flex; align-items: center; gap: 5px; color: var(--green); }
+#feed-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+.feed-entry {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background 0.1s;
+  animation: fade-in-down 0.4s ease-out;
+}
+.feed-entry:hover { background: #fff; }
+@keyframes fade-in-down {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.feed-entry-time {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-bottom: 2px;
+}
+.feed-entry-agent {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 2px;
+}
+.feed-entry-text { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+.feed-entry-lead {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* ── DRILL-DOWN PANEL ── */
+#drill-panel {
+  position: fixed;
+  top: var(--header-height);
+  right: -640px;
+  width: 640px;
+  height: calc(100vh - var(--header-height));
+  background: #fff;
+  border-left: 1px solid var(--border);
+  box-shadow: -8px 0 32px rgba(0,0,0,0.08);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+}
+#drill-panel.open { right: 0; }
+
+.drill-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--black);
+  color: #fff;
+  flex-shrink: 0;
+}
+.drill-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.drill-lead-id { font-family: var(--font-mono); font-size: 11px; color: var(--gold); }
+.drill-close {
+  cursor: pointer;
+  color: #888;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: color 0.15s, background 0.15s;
+}
+.drill-close:hover { color: #fff; background: #333; }
+.drill-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; }
+.drill-meta {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.drill-meta-item { font-size: 11px; color: #AAA; }
+.drill-meta-item strong { color: #fff; font-weight: 500; }
+
+/* Drill tabs */
+.drill-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  flex-shrink: 0;
+}
+.drill-tab {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.drill-tab:hover { color: var(--text-primary); }
+.drill-tab.active { color: var(--black); border-bottom-color: var(--gold); }
+
+.drill-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+/* Conversation tab */
+.conv-msg {
+  margin-bottom: 12px;
+}
+.conv-msg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.conv-sender {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.conv-time {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+.conv-channel-badge {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border);
+}
+.conv-body {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  background: var(--surface-1);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+.conv-body.nova { background: #FEFCE8; border-color: #FDE68A; }
+.conv-body.customer { background: #fff; }
+.conv-call-summary {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-top: 4px;
+}
+.conv-call-meta {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.conv-call-meta span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.conv-call-transcript { font-size: 11px; color: var(--text-secondary); line-height: 1.6; }
+
+/* AI Decisions */
+.ai-decision {
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  padding: 10px 14px;
+  background: #FEFCE8;
+}
+.ai-decision-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ai-decision-text { font-size: 12px; color: var(--text-primary); line-height: 1.6; }
+
+/* TCPA */
+.tcpa-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.tcpa-check { color: var(--green); font-size: 13px; margin-top: 1px; }
+.tcpa-label { font-weight: 600; color: var(--text-primary); font-size: 11px; margin-bottom: 2px; }
+
+/* Override panel */
+.override-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.override-btn {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-1);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  text-align: left;
+}
+.override-btn:hover { background: var(--surface-2); border-color: var(--border); }
+.override-btn.red { border-color: var(--red); color: var(--red); }
+.override-btn.red:hover { background: var(--red-bg); }
+.override-btn.gold { border-color: var(--gold); color: #92400E; }
+.override-btn.gold:hover { background: var(--gold-light); }
+.override-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  margin-bottom: 8px;
+  outline: none;
+}
+.override-input:focus { border-color: var(--gold); }
+
+/* ── LIVE CALL MODAL ── */
+#call-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+#call-modal.open { display: flex; }
+.call-modal-box {
+  background: #fff;
+  width: 680px;
+  max-height: 80vh;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.call-modal-header {
+  background: var(--black);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid var(--gold);
+}
+.call-modal-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+.call-modal-sub { font-size: 11px; color: #AAA; margin-top: 2px; }
+.call-modal-live {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--green);
+  background: rgba(22,163,74,0.1);
+  border: 1px solid rgba(22,163,74,0.3);
+  border-radius: 3px;
+  padding: 3px 8px;
+}
+.call-modal-timer {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #888;
+  margin-left: 8px;
+}
+.call-modal-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.call-transcript-area {
+  flex: 1;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+.call-transcript-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+.call-line {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  animation: fade-in-down 0.3s ease-out;
+}
+.call-speaker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  min-width: 46px;
+  padding-top: 2px;
+}
+.call-speaker.nova { color: var(--gold); }
+.call-speaker.customer { color: #6D28D9; }
+.call-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.call-sidebar {
+  width: 180px;
+  border-left: 1px solid var(--border);
+  padding: 14px 12px;
+  background: var(--surface-1);
+  overflow-y: auto;
+}
+.call-sidebar-section { margin-bottom: 14px; }
+.call-sidebar-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.call-sentiment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+}
+.call-kw {
+  font-size: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: 2px;
+  padding: 2px 6px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+.call-kw.flagged { background: var(--gold-light); border-color: #FDE68A; color: #92400E; font-weight: 600; }
+.call-modal-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-1);
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.call-action-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  background: #fff;
+  color: var(--text-primary);
+}
+.call-action-btn:hover { background: var(--surface-2); }
+.call-action-btn.danger { border-color: var(--red); color: var(--red); }
+.call-action-btn.danger:hover { background: var(--red-bg); }
+.call-action-btn.gold { border-color: var(--gold); color: #92400E; }
+.call-action-btn.gold:hover { background: var(--gold-light); }
+.call-action-btn.close-btn { margin-left: auto; }
+
+/* ── AGENT VIEWS ── */
+.agent-view { display: none; flex-direction: column; height: 100%; }
+.agent-view.visible { display: flex; }
+
+/* Section headers */
+.section-header {
+  padding: 8px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+/* Kanban for COLE */
+.kanban-board {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  flex: 1;
+}
+.kanban-col {
+  min-width: 180px;
+  max-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kanban-col-header {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kanban-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+.kanban-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.kanban-card:hover { border-color: var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.kanban-card-vin {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+.kanban-card-vehicle { font-size: 11px; font-weight: 600; color: var(--text-primary); margin: 3px 0; }
+.kanban-card-meta { font-size: 10px; color: var(--text-secondary); }
+.kanban-card-days {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--amber);
+  margin-top: 4px;
+}
+.kanban-card-days.ok { color: var(--green); }
+
+/* Service funnel */
+.service-funnel {
+  display: flex;
+  gap: 4px;
+  padding: 10px 20px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.funnel-stage {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.funnel-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 12px;
+  text-align: center;
+  min-width: 90px;
+}
+.funnel-box-label { font-size: 9px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; font-family: var(--font-mono); }
+.funnel-box-count { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 2px 0; }
+
+/* Upsell panel */
+.upsell-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.upsell-vehicle { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.upsell-customer { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+.upsell-service { font-size: 11px; color: var(--amber); font-weight: 500; }
+.upsell-value {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-bg);
+  border-radius: 2px;
+  padding: 1px 6px;
+  margin: 4px 0;
+}
+.upsell-pitch { font-size: 11px; color: var(--text-secondary); line-height: 1.5; margin-top: 6px; font-style: italic; border-left: 2px solid var(--gold); padding-left: 8px; }
+
+/* ORION workbench */
+.workbench-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 20px;
+  overflow-y: auto;
+}
+.workbench-stat-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+.workbench-stat-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.workbench-stat-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.workbench-stat-value.gold { color: var(--gold); }
+.workbench-stat-value.red { color: var(--red); }
+.workbench-stat-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+.escalation-item {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 3px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+.esc-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--red);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.esc-lead { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.esc-context { font-size: 11px; color: var(--text-secondary); margin: 4px 0; }
+.esc-rec { font-size: 11px; color: var(--text-secondary); background: var(--surface-1); padding: 6px 10px; border-radius: 3px; margin: 6px 0; }
+.esc-rec strong { color: var(--text-primary); }
+.esc-actions { display: flex; gap: 8px; margin-top: 8px; }
+.esc-btn {
+  padding: 6px 14px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #fff;
+  transition: background 0.15s;
+}
+.esc-btn.approve { border-color: var(--green); color: var(--green); }
+.esc-btn.approve:hover { background: var(--green-bg); }
+.esc-btn.override { border-color: var(--amber); color: var(--amber); }
+.esc-btn.override:hover { background: var(--amber-bg); }
+
+.qa-item {
+  border-bottom: 1px solid var(--border-light);
+  padding: 10px 0;
+}
+.qa-q { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.qa-a { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+.qa-flag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  margin-top: 4px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid #FDE68A;
+}
+.qa-auto {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  margin-top: 4px;
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid #BBF7D0;
+}
+
+/* TCPA persistent strip */
+.tcpa-strip {
+  background: #F0FDF4;
+  border-top: 1px solid #BBF7D0;
+  padding: 6px 20px;
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+  align-items: center;
+}
+.tcpa-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #166534;
+  font-family: var(--font-mono);
+}
+.tcpa-strip-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+/* Utility */
+.flex-center { display: flex; align-items: center; gap: 6px; }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mb-8 { margin-bottom: 8px; }
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #CBD5E1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-brand">
+    <div class="header-name">Royal Honda</div>
+    <div class="header-sub">Honda &mdash; Metairie, LA &nbsp;|&nbsp; BDC Agent Operations Center</div>
+  </div>
+  <div class="header-divider"></div>
+  <div class="live-badge"><div class="live-dot"></div>SYSTEM LIVE</div>
+  <div class="header-spacer"></div>
+  <div class="header-location">Central Time &nbsp;|&nbsp; DealerSocket CRM: Connected</div>
+  &nbsp;&nbsp;
+  <div class="header-time" id="header-clock">--:--:-- AM</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- LEFT RAIL -->
+  <div id="rail">
+    <div class="rail-section-label">Active Agents</div>
+
+    <!-- NOVA -->
+    <div class="agent-card selected" data-agent="nova" onclick="selectAgent('nova')">
+      <div class="agent-card-top">
+        <div class="agent-name-block">
+          <div class="agent-acronym">NOVA</div>
+          <div>
+            <div class="agent-role">Sales BDC</div>
+          </div>
+        </div>
+        <div class="status-pill active" id="nova-pill"><div class="spill-dot"></div>APTIVE</div>
+      </div>
+      <div class="agent-badge">New Opportunity &amp; Vehicle Acquisition Agent &mdash; Replacing 1.5 FTE BDC Reps</div>
+      <div class="agent-stats-row">
+        <div class="agent-stat">
+          <div class="agent-stat-label">Active Convos</div>
+          <div class="agent-stat-value" id="nova-convos">7</div>
+        </div>
+        <div class="agent-stat">
+          <div class="agent-stat-label">Appts Today</div>
+          <div class="agent-stat-value" id="nova-appts">9</div>
+        </div>
+      </div>
+      <div class="sparkline-wrap">
+        <div class="sparkline-label">Contact volume — last 60 min</div>
+        <canvas class="sparkline" id="nova-spark"></canvas>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">Agent Power</div>
+        <label class="toggle">
+          <input type="checkbox" checked id="nova-toggle" onchange="toggleAgent('nova', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- REX -->
+    <div class="agent-card" data-agent="rex" onclick="selectAgent('rex')">
+      <div class="agent-card-top">
+        <div class="agent-name-block">
+          <div class="agent-acronym">REX</div>
+          <div>
+            <div class="agent-role">Service BDC</div>
+          </div>
+        </div>
+        <div class="status-pill active" id="rex-pill"><div class="spill-dot"></div>APTIVE</div>
+      </div>
+      <div class="agent-badge">Retention &amp; Experience Coordinator &mdash; Replacing 1.0 FTE Service BDC</div>
+      <div class="agent-stats-row">
+        <div class="agent-stat">
+          <div class="agent-stat-label">Active Convos</div>
+          <div class="agent-stat-value" id="rex-convos">5</div>
+        </div>
+        <div class="agent-stat">
+          <div class="agent-stat-label">Appts Today</div>
+          <div class="agent-stat-value" id="rex-appts">13</div>
+        </div>
+      </div>
+      <div class="sparkline-wrap">
+        <div class="sparkline-label">Contact volume — last 60 min</div>
+        <canvas class="sparkline" id="rex-spark"></canvas>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">Agent Power</div>
+        <label class="toggle">
+          <input type="checkbox" checked id="rex-toggle" onchange="toggleAgent('rex', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- COLE -->
+    <div class="agent-card" data-agent="cole" onclick="selectAgent('cole')">
+      <div class="agent-card-top">
+        <div class="agent-name-block">
+          <div class="agent-acronym">COLE</div>
+          <div>
+            <div class="agent-role">Recon Coordinator</div>
+          </div>
+        </div>
+        <div class="status-pill active" id="cole-pill"><div class="spill-dot"></div>APTIVE</div>
+      </div>
+      <div class="agent-badge">Coordination &amp; Lifecycle Engine &mdash; Replacing 0.5 FTE Recon Coord.</div>
+      <div class="agent-stats-row">
+        <div class="agent-stat">
+          <div class="agent-stat-label">Units in Recon</div>
+          <div class="agent-stat-value" id="cole-units">14</div>
+        </div>
+        <div class="agent-stat">
+          <div class="agent-stat-label">Lot-Ready Today</div>
+          <div class="agent-stat-value" id="cole-ready">3</div>
+        </div>
+      </div>
+      <div class="sparkline-wrap">
+        <div class="sparkline-label">Units processed — last 60 min</div>
+        <canvas class="sparkline" id="cole-spark"></canvas>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">Agent Power</div>
+        <label class="toggle">
+          <input type="checkbox" checked id="cole-toggle" onchange="toggleAgent('cole', this.checked)">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Daily stats -->
+    <div class="daily-stats">
+      <div class="daily-stats-title">Today's Output — All Agents</div>
+      <div class="stat-item"><span class="stat-item-label">Outbound calls placed</span><span class="stat-item-value gold" id="stat-calls">187</span></div>
+      <div class="stat-item"><span class="stat-item-label">Contacts reached</span><span class="stat-item-value" id="stat-contacts">64</span></div>
+      <div class="stat-item"><span class="stat-item-label">Appointments booked</span><span class="stat-item-value" id="stat-appts">22</span></div>
+      <div class="stat-item"><span class="stat-item-label">Service reminders sent</span><span class="stat-item-value" id="stat-reminders">91</span></div>
+      <div class="stat-item"><span class="stat-item-label">Vehicles cleared for lot</span><span class="stat-item-value" id="stat-vehicles">8</span></div>
+      <div class="stat-item"><span class="stat-item-label">Hours saved (vs. human)</span><span class="stat-item-value gold" id="stat-hours">14.2</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- Pause banners -->
+    <div class="pause-banner" id="nova-pause-banner">
+      <span>&#9646;&#9646;</span>
+      <span><strong>NOVA paused</strong> — queue building. Active leads accumulating.</span>
+      <span class="pause-banner-queue" id="nova-queue-display"></span>
+    </div>
+    <div class="pause-banner" id="rex-pause-banner">
+      <span>&#9646;&#9646;</span>
+      <span><strong>REX paused</strong> — queue building. Service contacts accumulating.</span>
+      <span class="pause-banner-queue" id="rex-queue-display"></span>
+    </div>
+    <div class="pause-banner" id="cole-pause-banner">
+      <span>&#9646;&#9646;</span>
+      <span><strong>COLE paused</strong> — recon dispatch halted. Vendor tickets queued.</span>
+      <span class="pause-banner-queue" id="cole-queue-display"></span>
+    </div>
+
+    <!-- ═══════════════════════ NOVA VIEW ═══════════════════════ -->
+    <div class="agent-view visible" id="view-nova">
+      <!-- Pipeline bar -->
+      <div class="pipeline-bar" id="nova-pipeline">
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-dot"></span><span class="stage-name">New Leads</span><span class="stage-count" id="pl-new">14</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-name">Contacted</span><span class="stage-count" id="pl-contacted">31</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box active-stage"><span class="stage-dot"></span><span class="stage-name">Engaged</span><span class="stage-count" id="pl-engaged">18</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-name">Appt Set</span><span class="stage-count" id="pl-appt">9</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-name">Confirmed</span><span class="stage-count" id="pl-confirmed">6</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-name">Showed</span><span class="stage-count" id="pl-showed">4</span></div></div>
+        <div class="pipeline-arrow">›</div>
+        <div class="pipeline-stage"><div class="pipeline-stage-box"><span class="stage-name">Sold</span><span class="stage-count" id="pl-sold" style="color:var(--green)">2</span></div></div>
+      </div>
+      <!-- Table + Feed -->
+      <div class="content-area">
+        <div class="table-area">
+          <table id="nova-table">
+            <thead>
+              <tr>
+                <th>Lead ID</th>
+                <th>Contact</th>
+                <th>Vehicle Interest</th>
+                <th>Stage</th>
+                <th>Last Touch</th>
+                <th>Channel</th>
+                <th>AI Notes</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="nova-tbody"></tbody>
+          </table>
+        </div>
+        <div id="feed-panel">
+          <div class="feed-header">
+            Live Activity Feed
+            <div class="feed-live"><div class="live-dot"></div>LIVE</div>
+          </div>
+          <div id="feed-list"></div>
+        </div>
+      </div>
+      <div class="tcpa-strip">
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>DNC scrub: APTIVE</div>
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>Quiet hours enforced: 8 AM – 9 PM CT</div>
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>TCPA consent verified on all outreach</div>
+        <div class="tcpa-strip-item">Last check: <span id="tcpa-time" style="margin-left:4px;font-weight:600"></span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ REX VIEW ═══════════════════════ -->
+    <div class="agent-view" id="view-rex">
+      <div class="service-funnel">
+        <div class="funnel-stage"><div class="funnel-box"><div class="funnel-box-label">Declined Svcs</div><div class="funnel-box-count" id="rex-declined">34</div></div></div>
+        <div class="pipeline-arrow" style="padding-top:14px">›</div>
+        <div class="funnel-stage"><div class="funnel-box"><div class="funnel-box-label">Recall Pending</div><div class="funnel-box-count" id="rex-recall">12</div></div></div>
+        <div class="pipeline-arrow" style="padding-top:14px">›</div>
+        <div class="funnel-stage"><div class="funnel-box"><div class="funnel-box-label">Overdue Maint.</div><div class="funnel-box-count" id="rex-overdue">47</div></div></div>
+        <div class="pipeline-arrow" style="padding-top:14px">›</div>
+        <div class="funnel-stage"><div class="funnel-box"><div class="funnel-box-label">Contacted Today</div><div class="funnel-box-count" style="color:var(--gold)" id="rex-ctd">28</div></div></div>
+        <div class="pipeline-arrow" style="padding-top:14px">›</div>
+        <div class="funnel-stage"><div class="funnel-box"><div class="funnel-box-label">Appt Booked</div><div class="funnel-box-count" style="color:var(--green)" id="rex-booked">9</div></div></div>
+      </div>
+      <div class="content-area">
+        <div class="table-area" style="flex:1.2">
+          <div class="section-header">Active Service Outreach</div>
+          <table id="rex-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Contact ID</th>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Service Needed</th>
+                <th>Last Visit</th>
+                <th>Stage</th>
+                <th>AI Notes</th>
+              </tr>
+            </thead>
+            <tbody id="rex-tbody"></tbody>
+          </table>
+        </div>
+        <div style="width:260px;min-width:260px;border-left:1px solid var(--border);overflow-y:auto;background:var(--surface-1)">
+          <div class="section-header">Upsell Intelligence</div>
+          <div style="padding:12px" id="rex-upsell-panel"></div>
+        </div>
+      </div>
+      <div class="tcpa-strip">
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>DNC registry scrubbed before every dispatch</div>
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>Recall outreach: FCC-exempt, consent logged separately</div>
+        <div class="tcpa-strip-item"><div class="tcpa-strip-dot"></div>Quiet hours: 8 AM – 9 PM CT</div>
+        <div class="tcpa-strip-item">Last compliance check: <span id="tcpa-time-rex" style="margin-left:4px;font-weight:600"></span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ COLE VIEW ═══════════════════════ -->
+    <div class="agent-view" id="view-cole">
+      <div style="display:flex;gap:0;flex:1;overflow:hidden">
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+          <div class="section-header">
+            Reconditioning Pipeline
+            <span style="font-family:var(--font-mono);font-size:9px;color:var(--text-tertiary)">Avg days to front line: 6.2 &nbsp;|&nbsp; Avg recon cost: $847</span>
+          </div>
+          <div class="kanban-board" id="cole-kanban"></div>
+          <div style="padding:10px 16px;background:var(--surface-1);border-top:1px solid var(--border);display:flex;gap:20px;flex-shrink:0">
+            <div class="agent-stat" style="max-width:130px"><div class="agent-stat-label">Units This Month</div><div class="agent-stat-value" id="cole-monthly">14</div></div>
+            <div class="agent-stat" style="max-width:130px"><div class="agent-stat-label">Pending Approvals</div><div class="agent-stat-value" style="color:var(--amber)">2</div></div>
+            <div class="agent-stat" style="max-width:130px"><div class="agent-stat-label">Avg Recon Cost</div><div class="agent-stat-value">$847</div></div>
+            <div class="agent-stat" style="max-width:130px"><div class="agent-stat-label">Avg Days to Lot</div><div class="agent-stat-value">6.2</div></div>
+          </div>
+        </div>
+        <div style="width:300px;min-width:300px;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface-1)">
+          <div class="feed-header">Vendor Activity Feed<div class="feed-live"><div class="live-dot"></div>LIVE</div></div>
+          <div id="cole-feed" style="flex:1;overflow-y:auto;padding:6px 0"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- DRILL-DOWN PANEL -->
+<div id="drill-panel">
+  <div class="drill-header">
+    <div class="drill-header-top">
+      <div class="drill-lead-id" id="dp-id">RHL-8841</div>
+      <div class="drill-close" onclick="closeDrill()">&#x2715;</div>
+    </div>
+    <div class="drill-name" id="dp-name">Darius Boudreaux</div>
+    <div class="drill-meta">
+      <div class="drill-meta-item"><strong id="dp-vehicle">2026 Pilot TrailSport AWD</strong></div>
+      <div class="drill-meta-item">|</div>
+      <div class="drill-meta-item" id="dp-phone">(504) 555-0147</div>
+      <div class="drill-meta-item">|</div>
+      <div class="drill-meta-item">Source: <strong id="dp-source">AutoTrader</strong></div>
+      <div class="drill-meta-item">|</div>
+      <div class="drill-meta-item">Age: <strong id="dp-age">3 days</strong></div>
+      <div class="drill-meta-item">|</div>
+      <div id="dp-stage-badge" class="stage-badge stage-engaged">ENGAGED</div>
+    </div>
+  </div>
+  <div class="drill-tabs">
+    <div class="drill-tab active" onclick="switchDrillTab('conversation', this)">Conversation History</div>
+    <div class="drill-tab" onclick="switchDrillTab('intelligence', this)">Lead Intelligence</div>
+    <div class="drill-tab" onclick="switchDrillTab('tcpa', this)">TCPA Log</div>
+    <div class="drill-tab" onclick="switchDrillTab('decisions', this)">AI Decisions</div>
+    <div class="drill-tab" onclick="switchDrillTab('override', this)">Manual Override</div>
+  </div>
+  <div class="drill-content" id="drill-content"></div>
+</div>
+
+<!-- LIVE CALL MODAL -->
+<div id="call-modal">
+  <div class="call-modal-box">
+    <div class="call-modal-header">
+      <div>
+        <div class="call-modal-title">NOVA &mdash; Live Call in Progress</div>
+        <div class="call-modal-sub" id="call-modal-sub">Darius Boudreaux &nbsp;&bull;&nbsp; (504) 555-0147 &nbsp;&bull;&nbsp; RHL-8841</div>
+      </div>
+      <div class="call-modal-live"><div class="live-dot"></div>LIVE</div>
+      <div class="call-modal-timer" id="call-timer">00:01:47</div>
+    </div>
+    <div class="call-modal-body">
+      <div class="call-transcript-area">
+        <div class="call-transcript-label">Live Transcript &mdash; Auto-Scrolling</div>
+        <div id="call-transcript"></div>
+      </div>
+      <div class="call-sidebar">
+        <div class="call-sidebar-section">
+          <div class="call-sidebar-label">Sentiment</div>
+          <div class="call-sentiment" id="call-sentiment">&#8679; Positive</div>
+        </div>
+        <div class="call-sidebar-section">
+          <div class="call-sidebar-label">Keywords Detected</div>
+          <div id="call-keywords"></div>
+        </div>
+      </div>
+    </div>
+    <div class="call-modal-footer">
+      <button class="call-action-btn gold" onclick="alert('Listen-in feature available in live deployment')">Listen In</button>
+      <button class="call-action-btn" onclick="alert('Whisper coaching available in live deployment')">Whisper Coach</button>
+      <button class="call-action-btn danger" onclick="alert('Transfer control available in live deployment')">Take Over</button>
+      <button class="call-action-btn close-btn" onclick="closeCallModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+
+const novaLeads = [
+  { id:'RHL-8841', name:'Darius Boudreaux', source:'AutoTrader', vehicle:'2026 Pilot TrailSport AWD', price:'$48,200', stage:'engaged', lastTouch:'8m ago', channel:'SMS', active:true, notes:'Asking about 0% APR; wants Sonic Gray Pearl', phone:'(504) 555-0147', age:'3 days' },
+  { id:'RHL-8837', name:'Monique Tran', source:'Website Form', vehicle:'2025 CR-V Hybrid EX-L', price:'$37,800', stage:'appt-set', lastTouch:'Confirmed 11:30 AM Fri', channel:'Email', active:false, notes:'First-time Honda buyer; trade-in inquiry pending', phone:'(504) 555-0219', age:'1 day' },
+  { id:'RHL-8834', name:'Andre & Kecia Landry', source:'Trade-Cycle Trigger', vehicle:'Any Ridgeline or Passport', price:'Est. $44K+', stage:'contacted', lastTouch:'VM left — attempt 2/3', channel:'Voice', active:true, notes:'Purchased 2021 2500HD 42 mo ago; equity +$4,200', phone:'(504) 555-0384', age:'5 days' },
+  { id:'RHL-8829', name:'Terrence Okafor', source:'CarGurus', vehicle:'2024 HR-V Sport Used', price:'$28,900', stage:'new', lastTouch:'Response sent 2m ago', channel:'SMS', active:true, notes:'Asked about AWD; 3 units in stock — sending VINs', phone:'(504) 555-0091', age:'14 min' },
+  { id:'RHL-8821', name:'Jacqueline Fontenot', source:'Database — Aged Lead', vehicle:'2025 Pilot EX-L AWD', price:'$44,700', stage:'engaged', lastTouch:'Email opened 3x', channel:'Email', active:false, notes:'90-day stale lead; reactivated by rate-drop trigger', phone:'(504) 555-0762', age:'91 days' },
+  { id:'RHL-8818', name:'Chad Broussard', source:'Walk-in Follow-Up', vehicle:'2026 Ridgeline RTL-E AWD', price:'$43,100', stage:'appt-set', lastTouch:'Confirmed via text', channel:'SMS', active:false, notes:'Came in Saturday; hot follow-up; salesman: Marcus Thibodaux', phone:'(504) 555-0433', age:'3 days' },
+  { id:'RHL-8812', name:'Rene & Sylvia Delacroix', source:'Cars.com', vehicle:'2026 Odyssey Touring', price:'$46,200', stage:'engaged', lastTouch:'Phone call 34m ago', channel:'Voice', active:true, notes:'Relocating to New Orleans; needs 3rd-row, tow package', phone:'(504) 555-0558', age:'2 days' },
+  { id:'RHL-8807', name:'Justin Nguyen', source:'Trade-Cycle Trigger', vehicle:'2025 Passport TrailSport AWD', price:'$41,900', stage:'contacted', lastTouch:'SMS reply pending', channel:'SMS', active:false, notes:'2022 Accord traded at $36K; equity positive', phone:'(504) 555-0614', age:'7 days' },
+  { id:'RHL-8799', name:'Brittany Leblanc', source:'Website Chat', vehicle:'2026 HR-V Sport AWD', price:'$31,400', stage:'appt-confirmed', lastTouch:'Confirmed Thu 2:00 PM', channel:'Email', active:false, notes:'Comparing CR-V vs Pilot; needs financing pre-qual', phone:'(504) 555-0277', age:'4 days' },
+  { id:'RHL-8791', name:'Tyrone Washington', source:'Inbound — Referral', vehicle:'2025 Accord Touring Hybrid', price:'$36,900', stage:'engaged', lastTouch:'Call 12m ago — 2:14 dur', channel:'Voice', active:true, notes:'Referral from Chad Broussard; wants sunroof and max tow', phone:'(504) 555-0801', age:'1 day' },
+];
+
+const rexLeads = [
+  { id:'SVC-5521', customer:'Nicole Hebert', vehicle:'2022 CR-V', service:'Declined brake flush', lastVisit:'3/14/25', stage:'engaged', active:true, notes:'Replied "maybe next month" — follow-up scheduled' },
+  { id:'SVC-5518', customer:'Travis Guidry', vehicle:'2021 Accord', service:'Recall 23S41 — rearview camera', lastVisit:'N/A', stage:'contacted', active:true, notes:'VM left; recall mailer sent; SMS pending' },
+  { id:'SVC-5512', customer:'Latasha Melancon', vehicle:'2020 Pilot', service:'60K service overdue', lastVisit:'11/02/24', stage:'appt-set', active:false, notes:'Booked 5/8 at 9 AM — oil, trans service, rotate' },
+  { id:'SVC-5509', customer:'Corey Tureaud', vehicle:'2023 HR-V', service:'Declined tire rotation', lastVisit:'4/01/25', stage:'new', active:true, notes:'Initial outreach pending — preferred channel: SMS' },
+  { id:'SVC-5501', customer:'Sharon Dominguez', vehicle:'2019 Odyssey', service:'Post-visit CSI follow-up', lastVisit:'4/28/25', stage:'contacted', active:false, notes:'3-star review left — flagged for manager review' },
+  { id:'SVC-5498', customer:'Earl Bergeron', vehicle:'2024 Ridgeline', service:'Declined DEF system service', lastVisit:'2/19/25', stage:'new', active:true, notes:'High-value customer; prior 3 units purchased at RHL' },
+];
+
+const upsells = [
+  { vehicle:'2022 CR-V — Nicole Hebert', mileage:'67,432 mi', service:'Brake flush + cabin air filter', ro:'$187', pitch:'"Amy, when you were in last time the tech noted your brake fluid was showing moisture absorption above the recommended threshold. We have a spring service special this month — I can get you in for under $150 if we can find a morning that works."' },
+  { vehicle:'2021 Accord — Travis Guidry', mileage:'58,109 mi', service:'Recall repair + multi-point inspection', ro:'$0 + upsell opp.', pitch:'"Roberto, the recall on your rearview camera is covered 100% under Honda warranty — no cost to you. While it\'s in we could also knock out the 60K service you\'re coming up on. Want me to check morning availability this week?"' },
+  { vehicle:'2020 Pilot — Latasha Melancon', mileage:'72,841 mi', service:'60K service package', ro:'$389', pitch:'"Sandra, you\'re right at 60,000 miles on your Explorer. The full service package covers transmission, brakes, filters, and a rotation. We\'ll have you in and out in about 90 minutes — I blocked 9 AM Thursday for you."' },
+];
+
+const coleUnits = [
+  { stage:'intake', vin:'...4481', vehicle:'2023 Pilot EX-L', days:1, vendor:'—', status:'Awaiting tech assessment', cost:0 },
+  { stage:'intake', vin:'...2290', vehicle:'2021 CR-V AWD', days:0, vendor:'—', status:'Just arrived from auction', cost:0 },
+  { stage:'intake', vin:'...8813', vehicle:'2022 HR-V Sport', days:1, vendor:'—', status:'Reconditioning estimate in progress', cost:0 },
+  { stage:'mechanical', vin:'...7731', vehicle:'2020 Pilot LS', days:3, vendor:'RHL Service Bay 4', status:'Engine misfire — coils replaced', cost:412 },
+  { stage:'mechanical', vin:'...5518', vehicle:'2019 Accord LX', days:2, vendor:'RHL Service Bay 2', status:'Brake pads + rotors front', cost:318 },
+  { stage:'mechanical', vin:'...3302', vehicle:'2021 Pilot EX', days:4, vendor:'RHL Service Bay 1', status:'AC recharge + cabin filter', cost:219 },
+  { stage:'mechanical', vin:'...6641', vehicle:'2024 CR-V EX', days:1, vendor:'RHL Service Bay 3', status:'Alignment + tire rotation', cost:145 },
+  { stage:'mechanical', vin:'...9912', vehicle:'2022 Ridgeline RTL', days:5, vendor:'RHL Service Bay 2', status:'DEF system flush — pending parts', cost:287 },
+  { stage:'detail', vin:'...1147', vehicle:'2022 Pilot Sport', days:2, vendor:'Crescent City Auto Detail', status:'Interior deep clean in progress', cost:189 },
+  { stage:'detail', vin:'...8841', vehicle:'2023 Pilot EX-L', days:1, vendor:'Crescent City Auto Detail', status:'Exterior buff + polish', cost:245 },
+  { stage:'detail', vin:'...2204', vehicle:'2021 CR-V FWD', days:1, vendor:'Metairie Auto Spa', status:'PDR + spot repaint quarter panel', cost:320 },
+  { stage:'detail', vin:'...6678', vehicle:'2020 Ridgeline RTL', days:3, vendor:'Big Easy PDR', status:'Curb rash + door ding repair — approval pending $520', cost:520 },
+  { stage:'photos', vin:'...4419', vehicle:'2023 Odyssey Elite', days:1, vendor:'RHL Lot Crew', status:'Photos uploading to DealerSocket', cost:0 },
+  { stage:'photos', vin:'...7102', vehicle:'2022 Accord LX', days:0, vendor:'RHL Lot Crew', status:'Sticker + window placard printing', cost:0 },
+  { stage:'lot', vin:'...5512', vehicle:'2020 Pilot Limited', days:0, vendor:'Front Line', status:'Live on website — Marcus Thibodaux notified', cost:0 },
+  { stage:'lot', vin:'...3381', vehicle:'2021 Pilot LX', days:1, vendor:'Front Line', status:'Priced — special tag applied', cost:0 },
+  { stage:'lot', vin:'...8801', vehicle:'2022 HR-V EX', days:0, vendor:'Front Line', status:'Just posted to CarGurus + AutoTrader', cost:0 },
+];
+
+const feedEvents = [
+  { agent:'Outbound Agent', text:'Outbound call initiated — Darius Boudreaux (RHL-8841) — 2026 Pilot TrailSport inquiry', lead:'RHL-8841', offset:0 },
+  { agent:'Appt Agent', text:'Appointment confirmed — Chad Broussard (RHL-8818) — Thu 5/8 at 2:00 PM — DealerSocket updated', lead:'RHL-8818', offset:13 },
+  { agent:'Follow-Up Agent', text:'SMS sent — Terrence Okafor (RHL-8829) — 3 Colorado Z71 units in stock, sharing VINs', lead:'RHL-8829', offset:22 },
+  { agent:'Trade-Cycle Agent', text:'VM left — Andre & Kecia Landry (RHL-8834) — trade trigger, equity est. +$4,200, attempt 2/3', lead:'RHL-8834', offset:38 },
+  { agent:'CRM Sync', text:'DealerSocket updated — RHL-8837 (Brandt) — appt logged, assigned: Marcus Thibodaux', lead:'RHL-8837', offset:51 },
+  { agent:'TCPA Module', text:'DNC check passed — 11 contacts cleared for morning outreach batch', lead:'BATCH', offset:64 },
+  { agent:'Lead Response Agent', text:'Inbound lead claimed — Terrence Okafor (RHL-8829) — CarGurus — response dispatched in 94 sec', lead:'RHL-8829', offset:78 },
+  { agent:'Trade-Cycle Agent', text:'New trade-cycle trigger fired — Justin Nguyen (RHL-8807) — 2022 Accord, 36+ months in ownership', lead:'RHL-8807', offset:91 },
+  { agent:'Outbound Agent', text:'Call completed — Tyrone Washington (RHL-8791) — 2:14 duration — Referral from Chad Broussard confirmed', lead:'RHL-8791', offset:104 },
+  { agent:'Appt Agent', text:'Brittany Leblanc (RHL-8799) — appointment confirmed Thu 2:00 PM via email — response in 8 min', lead:'RHL-8799', offset:117 },
+  { agent:'Lead Response Agent', text:'Inbound web lead — Jacqueline Fontenot reactivated — rate-drop trigger, 3rd email touch', lead:'RHL-8821', offset:131 },
+  { agent:'CRM Sync', text:'DealerSocket updated — RHL-8812 (Beaumont) — phone call logged, notes synced, stage advanced', lead:'RHL-8812', offset:144 },
+  { agent:'Outbound Agent', text:'SMS thread continued — Darius Boudreaux (RHL-8841) — inventory link sent, soft appt proposed Thu', lead:'RHL-8841', offset:158 },
+  { agent:'TCPA Module', text:'Opt-out processed — 1 contact removed from outreach pool — DealerSocket flagged DNC', lead:'SYSTEM', offset:172 },
+  { agent:'Follow-Up Agent', text:'Email opened — Jacqueline Fontenot (RHL-8821) — 4th open, no reply yet — SMS escalation queued', lead:'RHL-8821', offset:185 },
+];
+
+const coleFeedEvents = [
+  { text:'Detail work order dispatched — 2023 Pilot EX-L (...8841) → Crescent City Auto Detail — ETA: today EOD', offset:0 },
+  { text:'Mechanical complete — 2021 CR-V AWD (...2204) — cleared for detail — Crescent City Auto Detail notified', offset:17 },
+  { text:'Photos confirmed uploaded — 2022 HR-V Sport (...7731) — pushed to DealerSocket inventory + CarGurus', offset:31 },
+  { text:'Lot-ready alert — 2020 Pilot Limited (...5512) — front line — Marcus Thibodaux & Camille Fontenot notified via SMS', offset:48 },
+  { text:'Cost approval request — 2020 Ridgeline RTL (...6678) — curb rash repair estimate $520 — flagged for Danny review', offset:63 },
+  { text:'Vendor ETA confirmed — Big Easy PDR — 2021 Pilot EX (...3302) — arriving 1:30 PM today', offset:79 },
+  { text:'Auction unit received — 2022 Ridgeline RTL (...9912) — intake inspection initiated — Bay 2', offset:94 },
+  { text:'Parts ordered — transmission fluid service kit — 2022 Ridgeline RTL (...9912) — arrives tomorrow AM', offset:109 },
+];
+
+const callScript = [
+  { speaker:'nova', text:"Hi, may I speak with Randy? ... Hi Darius! This is Nova calling from Royal Honda up here in Virginia. I know you were checking out the 2026 Pilot TrailSport AWD online — I wanted to reach out personally because we actually just got a Sonic Gray Pearl LTZ with the Premium Package in stock." },
+  { speaker:'customer', text:"Oh yeah, I did fill that out. How much are those running right now?" },
+  { speaker:'nova', text:"Great question — the LTZ is stickering around $48,200 right now, and GM is running 0% APR for 36 months for well-qualified buyers through June 1st. That works out to roughly $1,622 a month with nothing down, depending on your credit." },
+  { speaker:'customer', text:"Okay, that's... actually not bad. Does it have the trailer tow package? I tow a trailer." },
+  { speaker:'nova', text:"It does — this one has the Towing Package, which gives you 5,000 pounds tow capacity. That should handle whatever you're pulling no problem. Do you know roughly how heavy your trailer and trailer are?" },
+  { speaker:'customer', text:"Yeah probably around 7,000 pounds total. Yeah that works. Is that truck definitely on your lot or just showing online?" },
+  { speaker:'nova', text:"It is physically on our lot right now — VIN ends in 4481 if you want to look it up. I can send you some photos by text too. Is there a day this week that works for you to come take a look? I can make sure that truck is pulled up front and ready for you." },
+  { speaker:'customer', text:"I could probably do Thursday afternoon. Maybe 2 o'clock?" },
+  { speaker:'nova', text:"Thursday at 2 works perfectly. I'll get that locked in for you and send a confirmation text. Ask for Logan when you come in — he'll have the keys. And I'll text you the photos right now so you can take a look before you come." },
+  { speaker:'customer', text:"Sounds good. Yeah, appreciate it." },
+  { speaker:'nova', text:"Absolutely, Randy. Looking forward to seeing you Thursday. Safe travels." },
+];
+
+const drillData = {
+  'RHL-8841': {
+    name:'Darius Boudreaux', vehicle:'2026 Pilot TrailSport AWD', phone:'(504) 555-0147', source:'AutoTrader', age:'3 days', stageClass:'stage-engaged', stageLabel:'ENGAGED',
+    conversation: [
+      { type:'call', time:'5/5 10:14 AM', duration:'2:31', outcome:'Connected', summary:'Randy confirmed looking for Pilot TrailSport, wants Sonic Gray Pearl, has a trailer (~7K lbs). Interested in 0% APR. Set soft appointment Thursday 2 PM. Marcus Thibodaux assigned.' },
+      { type:'sms', sender:'NOVA', time:'5/5 10:48 AM', text:'Hi Darius, this is Nova with Royal Honda in Virginia. I saw you were checking out the 2026 Pilot TrailSport AWD — we have the Sonic Gray Pearl LTZ with Towing Package in stock right now. Want me to hold it for you?' },
+      { type:'sms', sender:'Randy', time:'5/5 10:52 AM', text:'Yeah that sounds good. Does it tow a trailer ok? I\'ve got about 7000 lbs with the trailer.' },
+      { type:'sms', sender:'NOVA', time:'5/5 10:53 AM', text:'Absolutely — this one has the Towing Package, rated for 13,300 lbs. You\'ll have plenty of margin. I\'ll send you photos now. Can you do Thursday at 2 PM to come take a look? I\'ll have Logan pull it up front for you.' },
+      { type:'sms', sender:'Randy', time:'5/5 11:01 AM', text:'Thursday 2 works. Send the pics.' },
+      { type:'sms', sender:'NOVA', time:'5/5 11:01 AM', text:'Perfect — appointment confirmed for Thu 5/8 at 2:00 PM. Photos just sent to this number. Ask for Marcus Thibodaux when you arrive. Looking forward to seeing you!' },
+    ],
+    intelligence: { source:'AutoTrader listing view — 2026 Pilot TrailSport AWD', priorPurchase:'None on file', interestLevel:'High', financingLikelihood:'High — asked about APR unprompted', tradeFlag:'Unknown — not yet asked', tradeCycle:'N/A', score:87 },
+    decisions: [
+      { label:'Lead Priority', text:'Scored High Priority — AutoTrader leads in zip 55792 convert at 14% when contacted within 5 minutes. Response dispatched in 94 seconds of lead submission.' },
+      { label:'Channel Selection', text:'SMS selected as primary after reviewing lead age and time of day (10 AM weekday). AutoTrader leads in this segment have 71% SMS open rate vs. 38% for email.' },
+      { label:'Inventory Match', text:'Confirmed Sonic Gray Pearl LTZ with Towing Package — VIN RHL24681 — physically in stock. Included VIN in outreach to remove uncertainty about availability.' },
+      { label:'Appointment Escalation', text:'Randy mentioned trailer towing — flagged Towing Package as critical feature. Confirmed spec before appointment to reduce show-and-discover friction on the lot.' },
+    ]
+  },
+  'RHL-8837': {
+    name:'Monique Tran', vehicle:'2025 CR-V Hybrid EX-L', phone:'(504) 555-0219', source:'Website Form', age:'1 day', stageClass:'stage-appt-set', stageLabel:'APPT SET',
+    conversation: [
+      { type:'email', sender:'NOVA', time:'5/4 2:18 PM', subject:'Your CR-V Hybrid EX-L inquiry — Royal Honda', text:'Hi Sofia, thank you for reaching out about the 2025 CR-V Hybrid EX-L. We have several in stock including the SE and SEL trims. I\'d love to answer any questions and get you set up for a test drive. Are you available this week?' },
+      { type:'email', sender:'Sofia', time:'5/4 3:44 PM', subject:'Re: Your CR-V Hybrid EX-L inquiry', text:'Hi, yes I\'m available Friday morning. I\'ve never had a Honda before but my neighbor has a CR-V and loves it. Do you do financing in-house?' },
+      { type:'email', sender:'NOVA', time:'5/4 3:46 PM', subject:'Re: Your CR-V Hybrid EX-L inquiry', text:'That\'s great to hear, Monique! Yes — we have a full finance center in-house and work with Honda Financial Services plus several local lenders. We can often get same-day approval. I\'ve set you up for 11:30 AM Friday with Marcus — does that work? I\'ll send a confirmation.' },
+      { type:'sms', sender:'NOVA', time:'5/5 9:00 AM', text:'Good morning Monique! Just a reminder that you\'re confirmed with Royal Honda tomorrow (Friday 5/9) at 11:30 AM to look at the 2025 CR-V Hybrid EX-L. We\'re at 5600 Veterans Blvd in Metairie. See you then! Reply STOP to opt out.' },
+    ],
+    intelligence: { source:'Website contact form — CR-V Hybrid EX-L page', priorPurchase:'None on file — first-time Royal Honda customer', interestLevel:'High', financingLikelihood:'High — asked about in-house financing', tradeFlag:'Not indicated', tradeCycle:'N/A', score:79 },
+    decisions: [
+      { label:'First-Time Buyer Protocol', text:'No prior purchase history detected. Activated first-time buyer engagement sequence: educational tone, financing reassurance, no pressure language. Email selected over SMS for initial contact per form submission preference.' },
+      { label:'Appointment Urgency', text:'Donna responded same day — elevated to high-interest. Appointment offered for next available slot (Friday 11:30 AM). Confirmation SMS sent morning of appointment day.' },
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+
+const agentState = { nova: true, rex: true, cole: true };
+const queueCounts = { nova: 0, rex: 0, cole: 0 };
+let selectedAgent = 'nova';
+let feedIndex = 0;
+let coleFeedIndex = 0;
+let callTimerSeconds = 107;
+let callTimerInterval = null;
+let callLineIndex = 0;
+let callInterval = null;
+let pauseTimers = {};
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  document.getElementById('header-clock').textContent =
+    `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm} CT`;
+  const ts = `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ampm}`;
+  const el1 = document.getElementById('tcpa-time');
+  const el2 = document.getElementById('tcpa-time-rex');
+  if (el1) el1.textContent = ts;
+  if (el2) el2.textContent = ts;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════════════════
+// SPARKLINES
+// ═══════════════════════════════════════════════════════
+function drawSparkline(canvasId, data, color) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 220, H = 24;
+  canvas.width = W; canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  const max = Math.max(...data), min = Math.min(...data);
+  const range = max - min || 1;
+  ctx.beginPath();
+  data.forEach((v,i) => {
+    const x = (i/(data.length-1))*W;
+    const y = H - ((v-min)/range)*(H-4) - 2;
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+const sparkData = {
+  nova: [4,7,5,9,12,8,11,14,10,13,16,11,14,18,15,12,17,14,19,16,13,18,15,20,17],
+  rex: [3,5,4,7,6,9,8,11,9,12,10,13,11,14,12,10,13,11,15,12,14,11,13,16,14],
+  cole: [1,2,1,3,2,4,3,2,4,3,5,3,4,2,5,3,4,5,3,4,6,4,5,3,5],
+};
+function initSparklines() {
+  drawSparkline('nova-spark', sparkData.nova, '#B8960C');
+  drawSparkline('rex-spark', sparkData.rex, '#16A34A');
+  drawSparkline('cole-spark', sparkData.cole, '#6D28D9');
+}
+window.addEventListener('load', initSparklines);
+
+// ═══════════════════════════════════════════════════════
+// AGENT SELEPTION
+// ═══════════════════════════════════════════════════════
+function selectAgent(agent) {
+  selectedAgent = agent;
+  document.querySelectorAll('.agent-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.agent === agent);
+  });
+  document.querySelectorAll('.agent-view').forEach(v => v.classList.remove('visible'));
+  document.getElementById('view-'+agent).classList.add('visible');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOGGLE
+// ═══════════════════════════════════════════════════════
+function toggleAgent(agent, on) {
+  agentState[agent] = on;
+  const pill = document.getElementById(agent+'-pill');
+  const banner = document.getElementById(agent+'-pause-banner');
+
+  if (!on) {
+    pill.className = 'status-pill paused';
+    pill.innerHTML = '<div class="spill-dot amber"></div>PAUSED';
+    banner.classList.add('visible');
+    queueCounts[agent] = 0;
+    pauseTimers[agent] = setInterval(() => {
+      queueCounts[agent]++;
+      const qd = document.getElementById(agent+'-queue-display');
+      if (qd) qd.textContent = `Queue: ${queueCounts[agent]} pending`;
+    }, 8000);
+  } else {
+    pill.className = 'status-pill active';
+    pill.innerHTML = '<div class="spill-dot"></div>APTIVE';
+    clearInterval(pauseTimers[agent]);
+    const queueDepth = queueCounts[agent];
+    if (queueDepth > 0) {
+      let remaining = queueDepth;
+      const qd = document.getElementById(agent+'-queue-display');
+      banner.classList.add('visible');
+      const clearInt = setInterval(() => {
+        remaining--;
+        if (qd) qd.textContent = `Clearing backlog: ${remaining} remaining...`;
+        if (remaining <= 0) {
+          clearInterval(clearInt);
+          banner.classList.remove('visible');
+          queueCounts[agent] = 0;
+        }
+      }, 600);
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// NOVA TABLE
+// ═══════════════════════════════════════════════════════
+const stageClasses = {
+  'new':'stage-new','contacted':'stage-contacted','engaged':'stage-engaged',
+  'appt-set':'stage-appt-set','appt-confirmed':'stage-appt-confirmed','showed':'stage-showed'
+};
+const stageLabels = {
+  'new':'NEW','contacted':'CONTAPTED','engaged':'ENGAGED',
+  'appt-set':'APPT SET','appt-confirmed':'CONFIRMED','showed':'SHOWED'
+};
+const channelIcons = { 'SMS':'[SMS]', 'Email':'[EMAIL]', 'Voice':'[VOICE]' };
+
+function renderNovaTable() {
+  const tbody = document.getElementById('nova-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = novaLeads.map(l => `
+    <tr onclick="openDrill('${l.id}')" ${l.active ? 'class="row-active"' : ''}>
+      <td><span class="lead-id">${l.id}</span></td>
+      <td>
+        <div class="lead-name">${l.name} ${l.active ? '<span class="active-pulse"></span>' : ''}</div>
+        <div class="lead-source">${l.source}</div>
+      </td>
+      <td>
+        <div class="vehicle-interest">${l.vehicle}</div>
+        <div class="vehicle-price">${l.price}</div>
+      </td>
+      <td><span class="stage-badge ${stageClasses[l.stage]}">${stageLabels[l.stage]}</span></td>
+      <td>
+        <div class="touch-time">${l.lastTouch}</div>
+      </td>
+      <td><span class="channel-icon">${channelIcons[l.channel]} ${l.channel}</span></td>
+      <td><div class="ai-notes">${l.notes}</div></td>
+      <td>${l.id in drillData ? '<span style="font-size:10px;color:var(--gold);font-family:var(--font-mono)">DETAIL ›</span>' : ''}</td>
+    </tr>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// REX TABLE
+// ═══════════════════════════════════════════════════════
+function renderRexTable() {
+  const tbody = document.getElementById('rex-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rexLeads.map(l => `
+    <tr>
+      <td>${l.active ? '<span class="active-pulse"></span>' : '<span class="active-pulse amber"></span>'}</td>
+      <td><span class="lead-id">${l.id}</span></td>
+      <td><strong>${l.customer}</strong></td>
+      <td>${l.vehicle}</td>
+      <td style="color:var(--amber);font-size:11px;font-weight:500">${l.service}</td>
+      <td><span class="touch-time">${l.lastVisit}</span></td>
+      <td><span class="stage-badge ${stageClasses[l.stage] || 'stage-new'}">${stageLabels[l.stage] || 'NEW'}</span></td>
+      <td><div class="ai-notes">${l.notes}</div></td>
+    </tr>
+  `).join('');
+}
+
+function renderRexUpsell() {
+  const panel = document.getElementById('rex-upsell-panel');
+  if (!panel) return;
+  panel.innerHTML = upsells.map(u => `
+    <div class="upsell-card">
+      <div class="upsell-vehicle">${u.vehicle}</div>
+      <div class="upsell-customer" style="font-size:10px;color:var(--text-tertiary)">${u.mileage}</div>
+      <div class="upsell-service">${u.service}</div>
+      <div class="upsell-value">Est. RO: ${u.ro}</div>
+      <div class="upsell-pitch">${u.pitch}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// COLE KANBAN
+// ═══════════════════════════════════════════════════════
+const coleStages = ['intake','mechanical','detail','photos','lot'];
+const coleStageLabels = { intake:'Intake', mechanical:'Mechanical', detail:'Detail / PDR', photos:'Photos / Listing', lot:'Lot Ready' };
+
+function renderColeKanban() {
+  const board = document.getElementById('cole-kanban');
+  if (!board) return;
+  board.innerHTML = coleStages.map(stage => {
+    const units = coleUnits.filter(u => u.stage === stage);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-header">
+          ${coleStageLabels[stage]}
+          <span class="kanban-count">${units.length}</span>
+        </div>
+        ${units.map(u => `
+          <div class="kanban-card">
+            <div class="kanban-card-vin">${u.vin}</div>
+            <div class="kanban-card-vehicle">${u.vehicle}</div>
+            <div class="kanban-card-meta">${u.vendor}</div>
+            <div class="kanban-card-meta" style="font-size:10px;color:var(--text-tertiary);margin-top:3px">${u.status}</div>
+            ${u.cost > 0 ? `<div class="kanban-card-meta" style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);margin-top:3px">Cost: $${u.cost}</div>` : ''}
+            <div class="kanban-card-days ${u.days <= 2 ? 'ok' : ''}">${u.days === 0 ? 'Today' : `Day ${u.days}`}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// APTIVITY FEED
+// ═══════════════════════════════════════════════════════
+function getFeedTime(offsetSecs) {
+  const now = new Date();
+  const past = new Date(now.getTime() - offsetSecs * 1000);
+  const h = past.getHours() % 12 || 12;
+  const m = past.getMinutes();
+  const s = past.getSeconds();
+  const ampm = past.getHours() >= 12 ? 'PM' : 'AM';
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
+}
+
+function initFeed() {
+  const list = document.getElementById('feed-list');
+  if (!list) return;
+  // Render initial historical entries (reversed so newest is top)
+  const initial = feedEvents.slice().reverse();
+  initial.forEach(ev => {
+    const el = document.createElement('div');
+    el.className = 'feed-entry';
+    el.innerHTML = `
+      <div class="feed-entry-time">${getFeedTime(ev.offset)}</div>
+      <div class="feed-entry-agent">[${ev.agent}]</div>
+      <div class="feed-entry-text">${ev.text}</div>
+      <div class="feed-entry-lead">${ev.lead}</div>
+    `;
+    el.onclick = () => el.style.background = '#FEFCE8';
+    list.appendChild(el);
+  });
+}
+
+function addFeedEntry() {
+  if (!agentState.nova) return;
+  const list = document.getElementById('feed-list');
+  if (!list) return;
+  const ev = feedEvents[feedIndex % feedEvents.length];
+  feedIndex++;
+  const now = new Date();
+  const h = now.getHours()%12||12;
+  const m = now.getMinutes(); const s = now.getSeconds();
+  const ampm = now.getHours()>=12?'PM':'AM';
+  const ts = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
+  const el = document.createElement('div');
+  el.className = 'feed-entry';
+  el.innerHTML = `
+    <div class="feed-entry-time">${ts}</div>
+    <div class="feed-entry-agent">[${ev.agent}]</div>
+    <div class="feed-entry-text">${ev.text}</div>
+    <div class="feed-entry-lead">${ev.lead}</div>
+  `;
+  el.onclick = () => {
+    el.style.background = '#FEFCE8';
+    if (ev.lead === 'RHL-8841' || ev.lead === 'RHL-8837') openDrill(ev.lead);
+    if (ev.agent === 'Outbound Agent' && ev.lead.startsWith('RHL')) openCallModal();
+  };
+  list.insertBefore(el, list.firstChild);
+  // Remove old entries
+  while (list.children.length > 25) list.removeChild(list.lastChild);
+}
+
+function addColeFeedEntry() {
+  if (!agentState.cole) return;
+  const list = document.getElementById('cole-feed');
+  if (!list) return;
+  const ev = coleFeedEvents[coleFeedIndex % coleFeedEvents.length];
+  coleFeedIndex++;
+  const now = new Date();
+  const h = now.getHours()%12||12;
+  const m = now.getMinutes(); const s = now.getSeconds();
+  const ampm = now.getHours()>=12?'PM':'AM';
+  const ts = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ampm}`;
+  const el = document.createElement('div');
+  el.className = 'feed-entry';
+  el.innerHTML = `
+    <div class="feed-entry-time">${ts}</div>
+    <div class="feed-entry-agent">[Recon Agent]</div>
+    <div class="feed-entry-text">${ev.text}</div>
+  `;
+  list.insertBefore(el, list.firstChild);
+  while (list.children.length > 20) list.removeChild(list.lastChild);
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVE COUNTERS — rolling ticks
+// ═══════════════════════════════════════════════════════
+let statsVals = { calls:187, contacts:64, appts:22, reminders:91, vehicles:8, hours:14.2 };
+
+function tickStats() {
+  const r = Math.random();
+  if (r < 0.35 && agentState.nova) {
+    statsVals.calls += Math.floor(Math.random()*2)+1;
+    document.getElementById('stat-calls').textContent = statsVals.calls;
+  }
+  if (r < 0.2 && agentState.nova) {
+    statsVals.contacts++;
+    document.getElementById('stat-contacts').textContent = statsVals.contacts;
+  }
+  if (r < 0.08 && agentState.nova) {
+    statsVals.appts++;
+    document.getElementById('stat-appts').textContent = statsVals.appts;
+    const el = document.getElementById('nova-appts');
+    if (el) el.textContent = parseInt(el.textContent)+1;
+  }
+  if (r < 0.25 && agentState.rex) {
+    statsVals.reminders++;
+    document.getElementById('stat-reminders').textContent = statsVals.reminders;
+  }
+  statsVals.hours = Math.round((statsVals.hours + 0.01)*10)/10;
+  document.getElementById('stat-hours').textContent = statsVals.hours.toFixed(1);
+}
+
+// Pipeline counter ticks
+let pipelineVals = { new:14, contacted:31, engaged:18, appt:9, confirmed:6, showed:4, sold:2 };
+function tickPipeline() {
+  if (!agentState.nova) return;
+  const r = Math.random();
+  if (r < 0.3) {
+    pipelineVals.new = Math.max(8, pipelineVals.new + (Math.random()<0.5?1:-1));
+    document.getElementById('pl-new').textContent = pipelineVals.new;
+  }
+  if (r < 0.2) {
+    pipelineVals.engaged = Math.max(12, pipelineVals.engaged + (Math.random()<0.6?1:-1));
+    document.getElementById('pl-engaged').textContent = pipelineVals.engaged;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// DRILL-DOWN
+// ═══════════════════════════════════════════════════════
+let currentDrillId = null;
+function openDrill(id) {
+  if (!drillData[id]) return;
+  currentDrillId = id;
+  const d = drillData[id];
+  document.getElementById('dp-id').textContent = id;
+  document.getElementById('dp-name').textContent = d.name;
+  document.getElementById('dp-vehicle').textContent = d.vehicle;
+  document.getElementById('dp-phone').textContent = d.phone;
+  document.getElementById('dp-source').textContent = d.source;
+  document.getElementById('dp-age').textContent = d.age;
+  const badge = document.getElementById('dp-stage-badge');
+  badge.className = 'stage-badge ' + d.stageClass;
+  badge.textContent = d.stageLabel;
+  // Reset tabs
+  document.querySelectorAll('.drill-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.drill-tab')[0].classList.add('active');
+  renderDrillTab('conversation');
+  document.getElementById('drill-panel').classList.add('open');
+}
+
+function closeDrill() {
+  document.getElementById('drill-panel').classList.remove('open');
+}
+
+function switchDrillTab(tab, el) {
+  document.querySelectorAll('.drill-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderDrillTab(tab);
+}
+
+function renderDrillTab(tab) {
+  const content = document.getElementById('drill-content');
+  if (!currentDrillId || !drillData[currentDrillId]) return;
+  const d = drillData[currentDrillId];
+  if (tab === 'conversation') {
+    content.innerHTML = `<div class="section-title">Conversation History — ${d.name}</div>` +
+      d.conversation.map(c => {
+        if (c.type === 'call') return `
+          <div class="conv-msg">
+            <div class="conv-msg-header">
+              <span class="conv-sender">Phone Call</span>
+              <span class="conv-time">${c.time}</span>
+              <span class="conv-channel-badge">VOICE</span>
+            </div>
+            <div class="conv-call-summary">
+              <div class="conv-call-meta">
+                <span>Duration: ${c.duration}</span>
+                <span>Outcome: ${c.outcome}</span>
+              </div>
+              <div class="conv-call-transcript"><strong>AI Summary:</strong> ${c.summary}
+                <br><br><a href="#" style="color:var(--gold);font-size:11px;font-family:var(--font-mono)" onclick="openCallModal();return false;">&#9654; Watch live call simulation</a>
+              </div>
+            </div>
+          </div>`;
+        if (c.type === 'sms') return `
+          <div class="conv-msg">
+            <div class="conv-msg-header">
+              <span class="conv-sender">${c.sender === 'NOVA' ? 'NOVA' : d.name}</span>
+              <span class="conv-time">${c.time}</span>
+              <span class="conv-channel-badge">SMS</span>
+            </div>
+            <div class="conv-body ${c.sender === 'NOVA' ? 'nova' : 'customer'}">${c.text}</div>
+          </div>`;
+        if (c.type === 'email') return `
+          <div class="conv-msg">
+            <div class="conv-msg-header">
+              <span class="conv-sender">${c.sender === 'NOVA' ? 'NOVA' : d.name}</span>
+              <span class="conv-time">${c.time}</span>
+              <span class="conv-channel-badge">EMAIL</span>
+            </div>
+            ${c.subject ? `<div style="font-size:11px;color:var(--text-tertiary);margin-bottom:4px">Subject: <strong>${c.subject}</strong></div>` : ''}
+            <div class="conv-body ${c.sender === 'NOVA' ? 'nova' : 'customer'}">${c.text}</div>
+          </div>`;
+        return '';
+      }).join('');
+  } else if (tab === 'intelligence') {
+    const intel = d.intelligence;
+    content.innerHTML = `
+      <div class="section-title">Lead Intelligence</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div class="agent-stat"><div class="agent-stat-label">Lead Score</div><div class="agent-stat-value" style="color:var(--gold);font-size:18px">${intel.score}/100</div></div>
+        <div class="agent-stat"><div class="agent-stat-label">Interest Level</div><div class="agent-stat-value" style="font-size:13px">${intel.interestLevel}</div></div>
+        <div class="agent-stat"><div class="agent-stat-label">Financing Likelihood</div><div class="agent-stat-value" style="font-size:11px">${intel.financingLikelihood}</div></div>
+        <div class="agent-stat"><div class="agent-stat-label">Trade Flag</div><div class="agent-stat-value" style="font-size:11px">${intel.tradeFlag}</div></div>
+      </div>
+      <div class="section-title">Source Data</div>
+      <div class="conv-body" style="margin-bottom:12px">${intel.source}</div>
+      <div class="section-title">Purchase History</div>
+      <div class="conv-body" style="margin-bottom:12px">${intel.priorPurchase}</div>
+      <div class="section-title">DealerSocket CRM Status</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--green)">
+        <span>&#10003;</span> Synced to DealerSocket — all contacts, notes, and stage changes logged automatically
+      </div>
+    `;
+  } else if (tab === 'tcpa') {
+    content.innerHTML = `
+      <div class="section-title">TCPA Compliance Log — ${d.name}</div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">Prior Written Consent</div><div>Obtained via AutoTrader lead form submission — consent timestamp: 5/5/25 10:09 AM CT</div></div></div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">DNC Registry Check</div><div>Passed — phone (504) 555-0147 not on federal or state DNC list — verified 5/5 10:09 AM</div></div></div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">Opt-Out Status</div><div>Active — customer has not opted out — reply STOP honored on all SMS threads</div></div></div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">Quiet Hours Compliance</div><div>All contacts initiated between 9:14 AM and 11:01 AM CT — within 8 AM – 9 PM window</div></div></div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">Outreach Attempts</div><div>1 voice call, 4 SMS messages — all within TCPA frequency guidelines</div></div></div>
+      <div class="tcpa-item"><div class="tcpa-check">&#10003;</div><div><div class="tcpa-label">Identification Disclosure</div><div>All SMS messages include Royal Honda identification — opt-out instructions included on first contact</div></div></div>
+    `;
+  } else if (tab === 'decisions') {
+    content.innerHTML = `<div class="section-title">Autonomous AI Decisions — ${d.name}</div>` +
+      d.decisions.map(dec => `
+        <div class="ai-decision">
+          <div class="ai-decision-label">${dec.label}</div>
+          <div class="ai-decision-text">${dec.text}</div>
+        </div>
+      `).join('');
+  } else if (tab === 'override') {
+    content.innerHTML = `
+      <div class="section-title">Manual Override — ${d.name}</div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px">Send instruction to NOVA for this lead:</div>
+        <input class="override-input" placeholder="e.g. Hold all contact for 48 hours — customer calling Danny directly" />
+        <button class="override-btn gold" style="width:100%;text-align:center;margin-bottom:12px">Send Instruction to NOVA</button>
+      </div>
+      <div class="section-title">Quick Actions</div>
+      <div class="override-grid">
+        <button class="override-btn gold" onclick="alert('Automation paused for this lead')">Pause This Lead's Automation</button>
+        <button class="override-btn" onclick="alert('Next action taken manually')">Take Next Action Manually</button>
+        <button class="override-btn" onclick="alert('Reassigned to salesperson')">Reassign to Salesperson</button>
+        <button class="override-btn red" onclick="alert('Lead marked Do Not Contact')">Mark Do Not Contact</button>
+      </div>
+    `;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// LIVE CALL MODAL
+// ═══════════════════════════════════════════════════════
+function openCallModal() {
+  document.getElementById('call-modal').classList.add('open');
+  document.getElementById('call-transcript').innerHTML = '';
+  callLineIndex = 0;
+  callTimerSeconds = 107;
+  updateCallTimer();
+  callTimerInterval = setInterval(() => { callTimerSeconds++; updateCallTimer(); }, 1000);
+  renderNextCallLine();
+  callInterval = setInterval(renderNextCallLine, 3200);
+  renderCallKeywords([]);
+}
+
+function closeCallModal() {
+  document.getElementById('call-modal').classList.remove('open');
+  clearInterval(callTimerInterval);
+  clearInterval(callInterval);
+}
+
+function updateCallTimer() {
+  const m = Math.floor(callTimerSeconds/60);
+  const s = callTimerSeconds%60;
+  document.getElementById('call-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+const callKeywordsProgression = [
+  ['Pilot TrailSport'],
+  ['Pilot TrailSport','Price inquiry'],
+  ['Pilot TrailSport','Price inquiry','0% APR'],
+  ['Pilot TrailSport','Price inquiry','0% APR','Trailer tow'],
+  ['Pilot TrailSport','Price inquiry','0% APR','Trailer tow','5,000 lb tow capacity'],
+  ['Pilot TrailSport','0% APR','Trailer tow','In-stock confirmed'],
+  ['Pilot TrailSport','0% APR','Trailer tow','In-stock confirmed','Appointment signal'],
+  ['Pilot TrailSport','0% APR','Trailer tow','In-stock confirmed','Appointment signal — THU 2PM'],
+  ['Pilot TrailSport','0% APR','Trailer tow','In-stock confirmed','Appointment signal — THU 2PM','BOOKED'],
+  ['Pilot TrailSport','0% APR','Trailer tow','In-stock confirmed','Appointment signal — THU 2PM','BOOKED'],
+];
+
+function renderNextCallLine() {
+  if (callLineIndex >= callScript.length) {
+    clearInterval(callInterval);
+    return;
+  }
+  const line = callScript[callLineIndex];
+  const transcript = document.getElementById('call-transcript');
+  const el = document.createElement('div');
+  el.className = 'call-line';
+  el.innerHTML = `
+    <div class="call-speaker ${line.speaker}">${line.speaker === 'nova' ? 'NOVA:' : 'RANDY:'}</div>
+    <div class="call-text">${line.text}</div>
+  `;
+  transcript.appendChild(el);
+  transcript.scrollTop = transcript.scrollHeight;
+  callLineIndex++;
+  renderCallKeywords(callKeywordsProgression[Math.min(callLineIndex-1, callKeywordsProgression.length-1)]);
+  // Update sentiment
+  const sentEl = document.getElementById('call-sentiment');
+  if (callLineIndex >= 7) { sentEl.textContent = '↑ Very Positive'; sentEl.style.color = 'var(--green)'; }
+  else if (callLineIndex >= 4) { sentEl.textContent = '↑ Positive'; sentEl.style.color = 'var(--green)'; }
+}
+
+function renderCallKeywords(kws) {
+  const el = document.getElementById('call-keywords');
+  if (!el) return;
+  el.innerHTML = kws.map(k => `<div class="call-kw ${k.includes('BOOKED')||k.includes('signal')||k.includes('signal') ? 'flagged' : ''}">${k}</div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT & INTERVALS
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  renderNovaTable();
+  renderRexTable();
+  renderRexUpsell();
+  renderColeKanban();
+  initFeed();
+  setTimeout(initSparklines, 100);
+
+  // Activity feed — NOVA
+  setInterval(addFeedEntry, 5500);
+  // Activity feed — COLE
+  setInterval(addColeFeedEntry, 8000);
+  // Stats ticks
+  setInterval(tickStats, 4000);
+  // Pipeline ticks
+  setInterval(tickPipeline, 15000);
+
+  // Periodic row flash on NOVA table
+  setInterval(() => {
+    if (!agentState.nova) return;
+    const rows = document.querySelectorAll('#nova-tbody tr');
+    if (rows.length === 0) return;
+    const row = rows[Math.floor(Math.random()*rows.length)];
+    row.classList.add('row-flash-gold');
+    setTimeout(() => row.classList.remove('row-flash-gold'), 1100);
+  }, 12000);
+
+  // Periodic stage count subtle shuffle
+  setInterval(() => {
+    if (!agentState.rex) return;
+    const ctd = document.getElementById('rex-ctd');
+    if (ctd) ctd.textContent = parseInt(ctd.textContent) + 1;
+  }, 18000);
+
+  // Auto-open call modal after 8 seconds on first load (demo hook)
+  setTimeout(() => {
+    if (selectedAgent === 'nova') {
+      // Flash the RHL-8841 row
+      const rows = document.querySelectorAll('#nova-tbody tr');
+      if (rows[0]) {
+        rows[0].classList.add('row-flash-gold');
+        setTimeout(() => rows[0].classList.remove('row-flash-gold'), 1200);
+      }
+    }
+  }, 8000);
+});
+</script>
+</body>
+</html>
